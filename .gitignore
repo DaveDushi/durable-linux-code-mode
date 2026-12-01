@@ -1,0 +1,11 @@
+node_modules/
+image/
+charger/target/
+session.sqlite*
+charges.log
+stress.log
+video/**/node_modules/
+video/**/stills/
+video/music/*.wav
+video/demo/durable-linux-demo.mp4
+video/explainer/durable-linux-explainer.mp4

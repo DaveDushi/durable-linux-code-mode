@@ -1,0 +1,302 @@
+[
+  {
+    "customer_id": "C001",
+    "name": "Kai Novak",
+    "email": "kai.novak@example.com"
+  },
+  {
+    "customer_id": "C002",
+    "name": "Jun Tanaka",
+    "email": "jun.tanaka@example.com"
+  },
+  {
+    "customer_id": "C003",
+    "name": "Hana Haddad",
+    "email": "hana.haddad@example.com"
+  },
+  {
+    "customer_id": "C004",
+    "name": "Dev Novak",
+    "email": "dev.novak@example.com"
+  },
+  {
+    "customer_id": "C005",
+    "name": "Hana Kowalski",
+    "email": "hana.kowalski@example.com"
+  },
+  {
+    "customer_id": "C006",
+    "name": "Gus Reyes",
+    "email": "gus.reyes@example.com"
+  },
+  {
+    "customer_id": "C007",
+    "name": "Quin Tanaka",
+    "email": "quin.tanaka@example.com"
+  },
+  {
+    "customer_id": "C008",
+    "name": "Ivo Moreau",
+    "email": "ivo.moreau@example.com"
+  },
+  {
+    "customer_id": "C009",
+    "name": "Quin Okafor",
+    "email": "quin.okafor@example.com"
+  },
+  {
+    "customer_id": "C010",
+    "name": "Lena Reyes",
+    "email": "lena.reyes@example.com"
+  },
+  {
+    "customer_id": "C011",
+    "name": "Otto Silva",
+    "email": "otto.silva@example.com"
+  },
+  {
+    "customer_id": "C012",
+    "name": "Ivo Lindqvist",
+    "email": "ivo.lindqvist@example.com"
+  },
+  {
+    "customer_id": "C013",
+    "name": "Gus Byrne",
+    "email": "gus.byrne@example.com"
+  },
+  {
+    "customer_id": "C014",
+    "name": "Dev Kowalski",
+    "email": "dev.kowalski@example.com"
+  },
+  {
+    "customer_id": "C015",
+    "name": "Otto Ivanova",
+    "email": "otto.ivanova@example.com"
+  },
+  {
+    "customer_id": "C016",
+    "name": "Sam Okafor",
+    "email": "sam.okafor@example.com"
+  },
+  {
+    "customer_id": "C017",
+    "name": "Nia Okafor",
+    "email": "nia.okafor@example.com"
+  },
+  {
+    "customer_id": "C018",
+    "name": "Cleo Moreau",
+    "email": "cleo.moreau@example.com"
+  },
+  {
+    "customer_id": "C019",
+    "name": "Ivo Byrne",
+    "email": "ivo.byrne@example.com"
+  },
+  {
+    "customer_id": "C020",
+    "name": "Eli Ivanova",
+    "email": "eli.ivanova@example.com"
+  },
+  {
+    "customer_id": "C021",
+    "name": "Fay Kowalski",
+    "email": "fay.kowalski@example.com"
+  },
+  {
+    "customer_id": "C022",
+    "name": "Tara Silva",
+    "email": "tara.silva@example.com"
+  },
+  {
+    "customer_id": "C023",
+    "name": "Nia Novak",
+    "email": "nia.novak@example.com"
+  },
+  {
+    "customer_id": "C024",
+    "name": "Milo Haddad",
+    "email": "milo.haddad@example.com"
+  },
+  {
+    "customer_id": "C025",
+    "name": "Ivo Okafor",
+    "email": "ivo.okafor@example.com"
+  },
+  {
+    "customer_id": "C026",
+    "name": "Rosa Ivanova",
+    "email": "rosa.ivanova@example.com"
+  },
+  {
+    "customer_id": "C027",
+    "name": "Jun Reyes",
+    "email": "jun.reyes@example.com"
+  },
+  {
+    "customer_id": "C028",
+    "name": "Eli Lindqvist",
+    "email": "eli.lindqvist@example.com"
+  },
+  {
+    "customer_id": "C029",
+    "name": "Cleo Kowalski",
+    "email": "cleo.kowalski@example.com"
+  },
+  {
+    "customer_id": "C030",
+    "name": "Ben Ivanova",
+    "email": "ben.ivanova@example.com"
+  },
+  {
+    "customer_id": "C031",
+    "name": "Otto Silva",
+    "email": "otto.silva@example.com"
+  },
+  {
+    "customer_id": "C032",
+    "name": "Lena Mensah",
+    "email": "lena.mensah@example.com"
+  },
+  {
+    "customer_id": "C033",
+    "name": "Hana Reyes",
+    "email": "hana.reyes@example.com"
+  },
+  {
+    "customer_id": "C034",
+    "name": "Quin Byrne",
+    "email": "quin.byrne@example.com"
+  },
+  {
+    "customer_id": "C035",
+    "name": "Otto Moreau",
+    "email": "otto.moreau@example.com"
+  },
+  {
+    "customer_id": "C036",
+    "name": "Kai Ivanova",
+    "email": "kai.ivanova@example.com"
+  },
+  {
+    "customer_id": "C037",
+    "name": "Nia Ivanova",
+    "email": "nia.ivanova@example.com"
+  },
+  {
+    "customer_id": "C038",
+    "name": "Ivo Byrne",
+    "email": "ivo.byrne@example.com"
+  },
+  {
+    "customer_id": "C039",
+    "name": "Tara Lindqvist",
+    "email": "tara.lindqvist@example.com"
+  },
+  {
+    "customer_id": "C040",
+    "name": "Tara Ivanova",
+    "email": "tara.ivanova@example.com"
+  },
+  {
+    "customer_id": "C041",
+    "name": "Kai Silva",
+    "email": "kai.silva@example.com"
+  },
+  {
+    "customer_id": "C042",
+    "name": "Nia Moreau",
+    "email": "nia.moreau@example.com"
+  },
+  {
+    "customer_id": "C043",
+    "name": "Otto Okafor",
+    "email": "otto.okafor@example.com"
+  },
+  {
+    "customer_id": "C044",
+    "name": "Nia Reyes",
+    "email": "nia.reyes@example.com"
+  },
+  {
+    "customer_id": "C045",
+    "name": "Otto Lindqvist",
+    "email": "otto.lindqvist@example.com"
+  },
+  {
+    "customer_id": "C046",
+    "name": "Sam Mensah",
+    "email": "sam.mensah@example.com"
+  },
+  {
+    "customer_id": "C047",
+    "name": "Pia Novak",
+    "email": "pia.novak@example.com"
+  },
+  {
+    "customer_id": "C048",
+    "name": "Quin Haddad",
+    "email": "quin.haddad@example.com"
+  },
+  {
+    "customer_id": "C049",
+    "name": "Cleo Novak",
+    "email": "cleo.novak@example.com"
+  },
+  {
+    "customer_id": "C050",
+    "name": "Hana Mensah",
+    "email": "hana.mensah@example.com"
+  },
+  {
+    "customer_id": "C051",
+    "name": "Sam Byrne",
+    "email": "sam.byrne@example.com"
+  },
+  {
+    "customer_id": "C052",
+    "name": "Cleo Ivanova",
+    "email": "cleo.ivanova@example.com"
+  },
+  {
+    "customer_id": "C053",
+    "name": "Jun Haddad",
+    "email": "jun.haddad@example.com"
+  },
+  {
+    "customer_id": "C054",
+    "name": "Ivo Tanaka",
+    "email": "ivo.tanaka@example.com"
+  },
+  {
+    "customer_id": "C055",
+    "name": "Otto Kowalski",
+    "email": "otto.kowalski@example.com"
+  },
+  {
+    "customer_id": "C056",
+    "name": "Hana Mensah",
+    "email": "hana.mensah@example.com"
+  },
+  {
+    "customer_id": "C057",
+    "name": "Hana Ivanova",
+    "email": "hana.ivanova@example.com"
+  },
+  {
+    "customer_id": "C058",
+    "name": "Rosa Tanaka",
+    "email": "rosa.tanaka@example.com"
+  },
+  {
+    "customer_id": "C059",
+    "name": "Sam Lindqvist",
+    "email": "sam.lindqvist@example.com"
+  },
+  {
+    "customer_id": "C060",
+    "name": "Milo Haddad",
+    "email": "milo.haddad@example.com"
+  }
+]

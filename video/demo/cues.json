@@ -1,0 +1,19 @@
+{
+  "opener_start": 0,
+  "prompt_shown": 3.29,
+  "first_linux_call": 5.79,
+  "charging_call_start": 9.09,
+  "charge_1": 14.59,
+  "charge_2": 15.32,
+  "kill": 15.62,
+  "restart_banner": 18.12,
+  "replay_1": 20.63,
+  "replay_2": 20.88,
+  "charge_3": 21.48,
+  "charge_4": 22.24,
+  "charge_5": 22.96,
+  "summary": 24.07,
+  "wc_l": 28.57,
+  "end_card_start": 31.42,
+  "video_end": 35.92
+}

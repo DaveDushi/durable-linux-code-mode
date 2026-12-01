@@ -1,0 +1,692 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Durable Linux explainer</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #0f151e;
+    --line: #223041;
+    --text: #e8eef5;
+    --muted: #8d9aab;
+    --dim: #5d6876;
+    --cyan: #22d3ee;
+    --yellow: #facc15;
+    --red: #f43f5e;
+    --green: #34d399;
+    --magenta: #c084fc;
+    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  #root { position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 50% 40%, rgba(34, 211, 238, 0.05), transparent 70%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 60px 60px,
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 60px 60px,
+      var(--bg);
+  }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; }
+  .mono { font-family: var(--mono); }
+  .center { left: 0; right: 0; text-align: center; }
+  .cyan { color: var(--cyan); }
+  .yellow { color: var(--yellow); }
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .magenta { color: var(--magenta); }
+
+  /* Scene 1 */
+  .kicker { font-family: var(--mono); font-size: 30px; letter-spacing: 0.18em; color: var(--magenta); }
+  .hero { white-space: nowrap; font-size: 88px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; }
+  .sub { font-size: 40px; color: var(--muted); }
+
+  /* Scene 2 */
+  .prompt { left: 200px; width: 1520px; top: 96px; padding: 30px 40px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); font-size: 36px; line-height: 1.4; }
+  .prompt b { font-family: var(--mono); font-size: 28px; color: var(--muted); font-weight: 600; margin-right: 18px; }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: 32px; }
+  .node { width: 340px; height: 250px; border-radius: 20px; border: 2px solid var(--cyan); background: rgba(34, 211, 238, 0.06); padding: 30px 28px; }
+  .node .name { font-family: var(--mono); font-size: 50px; font-weight: 700; color: var(--cyan); }
+  .node .role { font-size: 32px; color: var(--text); margin-top: 14px; }
+  .node .note { font-family: var(--mono); font-size: 22px; color: var(--muted); margin-top: 10px; }
+  .node.charger { border-color: var(--yellow); background: rgba(250, 204, 21, 0.06); }
+  .node.charger .name { color: var(--yellow); }
+  .arrow { height: 4px; background: var(--cyan); border-radius: 2px; transform-origin: 0 50%; }
+  .arrow::after { content: ""; position: absolute; right: -4px; top: -9px; border-left: 16px solid var(--cyan); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .alabel { font-family: var(--mono); font-size: 20px; color: var(--muted); text-align: center; width: 200px; }
+  .cust { font-family: var(--mono); font-size: 34px; padding: 10px 22px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.45); color: var(--yellow); background: rgba(250, 204, 21, 0.07); }
+  .caption { font-size: 60px; font-weight: 700; letter-spacing: -0.01em; }
+
+  /* Stage (scenes 3 to 5) */
+  .stitle { left: 80px; top: 58px; font-size: 64px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .ssub { left: 80px; top: 150px; font-size: 34px; color: var(--muted); white-space: nowrap; }
+  .stitle code, .ssub code { font-family: var(--mono); color: var(--cyan); font-size: 0.92em; }
+  #nodeframe { left: 80px; top: 250px; width: 960px; height: 770px; border: 2px dashed #3a4a5e; border-radius: 26px; }
+  #nodelabel { left: 112px; top: 268px; font-family: var(--mono); font-size: 26px; color: var(--muted); }
+  #vm { left: 130px; top: 320px; width: 860px; height: 650px; border: 2px solid var(--cyan); border-radius: 20px; background: rgba(12, 22, 32, 0.92); overflow: hidden; }
+  #vmhead { left: 36px; top: 26px; font-size: 38px; font-weight: 700; }
+  #vmsub { left: 36px; top: 78px; font-family: var(--mono); font-size: 24px; color: var(--muted); }
+  #nonet { right: 30px; top: 32px; font-family: var(--mono); font-size: 24px; color: var(--red); border: 1.5px solid rgba(244, 63, 94, 0.6); border-radius: 999px; padding: 8px 18px; background: rgba(244, 63, 94, 0.08); }
+  .sline { left: 36px; font-family: var(--mono); font-size: 25px; color: var(--cyan); white-space: pre; }
+  #vmdiv { left: 36px; right: 36px; top: 272px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  #bootbar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--magenta); }
+  #bootlabel { right: 36px; top: 232px; font-family: var(--mono); font-size: 22px; color: var(--magenta); }
+  .hline { left: 36px; font-family: var(--mono); font-size: 23px; white-space: pre; }
+  .hline .k { display: inline-block; width: 50px; font-weight: 700; }
+  #deadmsg { left: 80px; width: 960px; top: 560px; text-align: center; font-family: var(--mono); font-size: 46px; color: var(--red); font-weight: 700; }
+  #lane { left: 1040px; top: 268px; width: 140px; text-align: center; font-family: var(--mono); font-size: 20px; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+  .packet { width: 26px; height: 26px; border-radius: 50%; margin: -13px 0 0 -13px; }
+
+  #journal { left: 1180px; top: 250px; width: 660px; height: 770px; border: 1px solid var(--line); border-radius: 26px; background: var(--panel); }
+  #cyl { left: 1214px; top: 276px; width: 64px; height: 84px; }
+  #jtitle { left: 1300px; top: 272px; font-family: var(--mono); font-size: 32px; font-weight: 700; }
+  #jsub { left: 1300px; top: 318px; font-size: 26px; color: var(--muted); }
+  #ondisk { left: 1612px; top: 280px; font-family: var(--mono); font-size: 22px; color: var(--green); border: 1.5px solid rgba(52, 211, 153, 0.6); border-radius: 999px; padding: 6px 16px; background: rgba(52, 211, 153, 0.08); }
+  .row { left: 1208px; width: 604px; height: 104px; border-radius: 16px; border: 2px dashed #2c3a4b; }
+  .row .k { position: absolute; left: 22px; top: 30px; font-family: var(--mono); font-size: 34px; font-weight: 700; color: #3a4a5e; }
+  .row .tool { position: absolute; left: 96px; top: 14px; font-family: var(--mono); font-size: 22px; color: var(--muted); }
+  .row .what { position: absolute; left: 96px; top: 46px; font-family: var(--mono); font-size: 32px; font-weight: 700; white-space: pre; }
+  .row .tag { position: absolute; right: 20px; top: 32px; line-height: 40px; font-family: var(--mono); font-size: 23px; font-weight: 700; white-space: nowrap; }
+
+  #flash { inset: 0; background: var(--red); pointer-events: none; }
+  #kill { left: 560px; top: 470px; width: 0; height: 0; }
+  #killbox { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 18px 54px; border: 8px solid var(--red); border-radius: 22px; font-family: var(--mono); font-size: 150px; font-weight: 800; color: var(--red); background: rgba(10, 14, 20, 0.88); white-space: nowrap; box-shadow: 0 0 80px rgba(244, 63, 94, 0.45); }
+
+  /* Scene 6 */
+  #term { left: 510px; width: 900px; top: 150px; height: 330px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); }
+  #termbar { left: 0; right: 0; top: 0; height: 52px; border-bottom: 1px solid var(--line); }
+  .dot { width: 16px; height: 16px; border-radius: 50%; top: 18px; background: #2c3a4b; }
+  #cmd { left: 56px; top: 92px; font-family: var(--mono); font-size: 52px; white-space: pre; }
+  #five { left: 56px; top: 170px; font-family: var(--mono); font-size: 120px; font-weight: 800; color: var(--green); line-height: 1; }
+  #fivelabel { left: 170px; top: 205px; font-family: var(--mono); font-size: 48px; color: var(--muted); }
+  #proofh { top: 560px; font-size: 92px; font-weight: 700; letter-spacing: -0.02em; }
+  #proofs { top: 720px; font-size: 40px; color: var(--muted); }
+  #proofd { top: 830px; font-family: var(--mono); font-size: 38px; color: #c3ccd7; }
+
+  /* Scene 7 */
+  #endt { top: 250px; font-size: 116px; font-weight: 700; letter-spacing: -0.02em; }
+  #ends { top: 410px; font-size: 42px; color: var(--muted); }
+  #chips { top: 540px; display: flex; justify-content: center; gap: 28px; }
+  #chips .chip { font-size: 38px; padding: 18px 34px; }
+  #credit { top: 760px; font-size: 36px; color: var(--muted); }
+  #credit span { color: var(--text); }
+
+  /* Compare scene */
+  #cmpt { top: 64px; font-size: 64px; font-weight: 700; letter-spacing: -0.01em; }
+  .pane { top: 200px; width: 800px; height: 640px; border-radius: 26px; padding: 40px 44px; }
+  #paneL { left: 80px; border: 2px solid #2c3a4b; background: rgba(15, 21, 30, 0.9); }
+  #paneR { left: 1040px; border: 2px solid var(--cyan); background: rgba(34, 211, 238, 0.06); }
+  .pane h3 { font-size: 50px; font-weight: 700; }
+  .pane .ps { font-family: var(--mono); font-size: 28px; margin-top: 8px; }
+  .miss { font-family: var(--mono); font-size: 30px; color: var(--dim); margin-top: 18px; white-space: nowrap; }
+  .miss b { color: #8a4452; font-weight: 700; margin-right: 14px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 34px; }
+  .tl { font-family: var(--mono); font-size: 40px; font-weight: 700; padding: 14px 26px; border-radius: 14px; border: 2px solid rgba(34, 211, 238, 0.55); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
+  .tl.y { color: var(--yellow); border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.08); }
+  .tl.g { color: var(--green); border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
+  .pfoot { position: absolute; left: 44px; right: 44px; bottom: 40px; font-size: 32px; line-height: 1.3; }
+  #upg { left: 960px; top: 520px; width: 0; height: 0; }
+  #upgc { position: absolute; transform: translate(-50%, -50%); width: 120px; height: 120px; border-radius: 50%; background: var(--bg); border: 3px solid var(--green); color: var(--green); font-size: 64px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 50px rgba(52, 211, 153, 0.35); }
+  #cmpcap { top: 900px; font-size: 52px; font-weight: 700; }
+
+  /* Robustness scene */
+  #rbt { left: 120px; top: 64px; font-size: 68px; font-weight: 700; letter-spacing: -0.01em; }
+  #rbs { left: 120px; top: 162px; font-size: 34px; color: var(--muted); }
+  #rvm { left: 120px; top: 270px; width: 820px; height: 480px; border: 2px solid var(--cyan); border-radius: 22px; background: rgba(12, 22, 32, 0.92); }
+  #rvmh { left: 36px; top: 26px; font-size: 36px; font-weight: 700; }
+  #rvms { left: 36px; top: 76px; font-family: var(--mono); font-size: 24px; color: var(--muted); }
+  #rcmd { left: 36px; top: 170px; font-family: var(--mono); font-size: 40px; color: var(--cyan); white-space: pre; }
+  #rseg { left: 36px; top: 240px; font-family: var(--mono); font-size: 40px; color: var(--red); font-weight: 700; white-space: pre; }
+  #rboom { left: 36px; top: 380px; font-family: var(--mono); font-size: 26px; color: var(--muted); }
+  .rcard { left: 1060px; width: 740px; height: 136px; border-radius: 20px; padding: 24px 30px; border: 2px solid var(--line); background: var(--panel); }
+  .rcard .a { font-family: var(--mono); font-size: 26px; color: var(--muted); }
+  .rcard .b { font-family: var(--mono); font-size: 40px; font-weight: 700; margin-top: 8px; white-space: nowrap; }
+  #rarrow { left: 950px; top: 338px; width: 100px; height: 4px; background: var(--yellow); transform-origin: 0 50%; }
+  #rarrow::after { content: ""; position: absolute; right: -4px; top: -9px; border-left: 16px solid var(--yellow); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  #rchips { top: 850px; display: flex; justify-content: center; gap: 24px; }
+  #rchips .chip { font-size: 36px; padding: 16px 30px; }
+  #ends2 { top: 410px; font-size: 54px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- Scene 1: hook -->
+  <div class="scene" id="s1">
+    <div class="abs center kicker" id="s1k" style="top:250px">PI DURABLE · CODE MODE</div>
+    <div class="abs center hero" id="s1a" style="top:350px">Code mode,</div>
+    <div class="abs center hero" id="s1b" style="top:460px">but the sandbox is a <span class="cyan">whole Linux machine.</span></div>
+    <div class="abs center sub" id="s1c" style="top:640px">Alpine in WebAssembly, inside the Node process. No Docker. No cloud.</div>
+  </div>
+
+
+  <!-- Scene 1b: QuickJS to Linux -->
+  <div class="scene" id="cmp">
+    <div class="abs center" id="cmpt">Pi Durable code mode, <span class="green">upgraded</span></div>
+    <div class="abs pane" id="paneL">
+      <h3 class="muted">QuickJS code mode</h3>
+      <div class="ps dim">JavaScript only</div>
+      <div style="margin-top:30px">
+        <div class="miss" id="m0"><b>✗</b>no shell, no pipes</div>
+        <div class="miss" id="m1"><b>✗</b>no native binaries</div>
+        <div class="miss" id="m2"><b>✗</b>no packages with native code</div>
+        <div class="miss" id="m3"><b>✗</b>no real filesystem</div>
+        <div class="miss" id="m4"><b>✗</b>slow for heavy data work</div>
+      </div>
+      <div class="pfoot dim" id="lfoot">Need more? Rewrite it in JS or add a host tool.</div>
+    </div>
+    <div class="abs pane" id="paneR">
+      <h3 class="cyan">Linux code mode</h3>
+      <div class="ps muted">shell + real tools</div>
+      <div class="tools" id="tools">
+        <span class="tl">duckdb</span><span class="tl">python3</span><span class="tl">jq</span>
+        <span class="tl y">Rust binary</span><span class="tl g">apk add …</span>
+      </div>
+      <div class="ps muted" id="rfacts" style="margin-top:34px;font-size:30px">real files · processes · pipes</div>
+      <div class="pfoot" id="rfoot">The agent writes shell and uses real tools.</div>
+    </div>
+    <div class="abs" id="upg"><div id="upgc">→</div></div>
+    <div class="abs center" id="cmpcap">Same durable contract. A much bigger sandbox.</div>
+  </div>
+
+  <!-- Scene 2: the script -->
+  <div class="scene" id="s2">
+    <div class="abs prompt" id="s2p"><b>you</b>orders.csv and customers.json are in /data. Find customers with over $100 in unpaid orders, charge them, and give me a summary.</div>
+    <div class="abs center" id="s2c" style="top:330px"><span class="chip"><span>agent</span><span class="dim">→</span><span class="cyan">linux</span><span class="dim">· one durable call, one shell script</span></span></div>
+    <div class="abs node" id="n0" style="left:150px;top:470px"><div class="name">duckdb</div><div class="role">joins CSV + JSON</div><div class="note">read_csv · read_json</div></div>
+    <div class="abs node" id="n1" style="left:590px;top:470px"><div class="name">python3</div><div class="role">over $100 rule</div><div class="note">if unpaid &gt; 100</div></div>
+    <div class="abs node charger" id="n2" style="left:1030px;top:470px"><div class="name">charger</div><div class="role">charges each one</div><div class="note">Rust · static · 9p</div></div>
+    <div class="abs node" id="n3" style="left:1470px;top:470px"><div class="name">jq</div><div class="role">writes the summary</div><div class="note">jq -s '{…}'</div></div>
+    <div class="abs arrow" id="a0" style="left:500px;top:593px;width:80px"></div>
+    <div class="abs arrow" id="a1" style="left:940px;top:593px;width:80px"></div>
+    <div class="abs arrow" id="a2" style="left:1380px;top:593px;width:80px"></div>
+    <div class="abs alabel" id="l0" style="left:440px;top:740px">unpaid.json</div>
+    <div class="abs alabel" id="l1" style="left:880px;top:740px">to_charge.jsonl</div>
+    <div class="abs alabel" id="l2" style="left:1320px;top:740px">receipts</div>
+    <div class="abs packet" id="s2dot" style="background:var(--cyan);box-shadow:0 0 24px var(--cyan)"></div>
+    <div class="abs center" id="s2cust" style="top:800px;display:flex;justify-content:center;gap:20px">
+      <span class="cust">C007 $142.50</span><span class="cust">C019 $310.20</span><span class="cust">C033 $100.50</span><span class="cust">C041 $160.00</span><span class="cust">C052 $489.90</span>
+    </div>
+    <div class="abs center caption" id="s2cap" style="top:910px">Four programs. One durable call.</div>
+  </div>
+
+  <!-- Scenes 3 to 5: the boundary, the crash, the resume -->
+  <div class="scene" id="stage">
+    <div class="abs stitle" id="tA">Inside: a whole Linux VM</div>
+    <div class="abs ssub" id="uA">unkernel runs Alpine aarch64 in WebAssembly, in the Node process.</div>
+    <div class="abs stitle" id="tB">The only way out: <code>host &lt;tool&gt; &lt;json&gt;</code></div>
+    <div class="abs ssub" id="uB">Each host call is a nested durable tool call, journaled in order.</div>
+    <div class="abs stitle" id="tC">Now crash it.</div>
+    <div class="abs ssub" id="uC"><code>kill -9</code> the Node process right after charge #2.</div>
+    <div class="abs stitle" id="tD">Restart: fresh VM, same image, same script.</div>
+    <div class="abs ssub" id="uD">h1 and h2 come back from the journal. h3 to h5 run live.</div>
+
+    <div class="abs" id="nodewrap" style="inset:0">
+      <div class="abs" id="nodeframe"></div>
+      <div class="abs" id="nodelabel">node process · linux tool</div>
+      <div class="abs" id="vm">
+        <div class="abs" id="vmhead">unkernel guest</div>
+        <div class="abs" id="vmsub">Alpine aarch64 · in wasm · RAM overlay</div>
+        <div class="abs" id="nonet">⊘ no network</div>
+        <div class="abs sline" id="sl0" style="top:136px">duckdb … &gt; unpaid.json</div>
+        <div class="abs sline" id="sl1" style="top:176px">python3 … &gt; to_charge.jsonl</div>
+        <div class="abs sline" id="sl2" style="top:216px">charger &lt; to_charge.jsonl | jq -s …</div>
+        <div class="abs" id="bootlabel">booting · ~1 s</div>
+        <div class="abs" id="vmdiv"><div id="bootbar"></div></div>
+        <div class="abs hline" id="hl0" style="top:300px"></div>
+        <div class="abs hline" id="hl1" style="top:356px"></div>
+        <div class="abs hline" id="hl2" style="top:412px"></div>
+        <div class="abs hline" id="hl3" style="top:468px"></div>
+        <div class="abs hline" id="hl4" style="top:524px"></div>
+      </div>
+      <div class="abs" id="deadmsg">✗ process gone</div>
+    </div>
+
+    <div class="abs" id="lane">vsock<br>↓<br>pi-durable</div>
+    <div class="abs" id="journal"></div>
+    <svg class="abs" id="cyl" viewBox="0 0 64 84">
+      <path d="M2 12 v60 a30 10 0 0 0 60 0 v-60" fill="rgba(52,211,153,0.10)" stroke="#34d399" stroke-width="3"/>
+      <ellipse cx="32" cy="12" rx="30" ry="10" fill="#0f151e" stroke="#34d399" stroke-width="3"/>
+      <path d="M2 34 a30 10 0 0 0 60 0 M2 54 a30 10 0 0 0 60 0" fill="none" stroke="#34d399" stroke-width="2" opacity="0.6"/>
+    </svg>
+    <div class="abs" id="jtitle">session.sqlite</div>
+    <div class="abs" id="jsub">journal of host calls, in order</div>
+    <div class="abs" id="ondisk">on disk ✓</div>
+    <div class="abs row" id="r0" style="top:400px"><div class="k">h1</div><div class="tool"></div><div class="what"></div><div class="tag"></div></div>
+    <div class="abs row" id="r1" style="top:518px"><div class="k">h2</div><div class="tool"></div><div class="what"></div><div class="tag"></div></div>
+    <div class="abs row" id="r2" style="top:636px"><div class="k">h3</div><div class="tool"></div><div class="what"></div><div class="tag"></div></div>
+    <div class="abs row" id="r3" style="top:754px"><div class="k">h4</div><div class="tool"></div><div class="what"></div><div class="tag"></div></div>
+    <div class="abs row" id="r4" style="top:872px"><div class="k">h5</div><div class="tool"></div><div class="what"></div><div class="tag"></div></div>
+
+    <div class="abs packet" id="pk"></div>
+    <div class="abs" id="kill"><div id="killbox">kill -9</div></div>
+  </div>
+
+  <!-- Scene 6: proof -->
+  <div class="scene" id="s6">
+    <div class="abs" id="term">
+      <div class="abs" id="termbar"></div>
+      <div class="abs dot" style="left:22px"></div><div class="abs dot" style="left:48px"></div><div class="abs dot" style="left:74px"></div>
+      <div class="abs" id="cmd"></div>
+      <div class="abs" id="five">5</div>
+      <div class="abs" id="fivelabel">charges.log</div>
+    </div>
+    <div class="abs center" id="proofh">Every side effect happens once.</div>
+    <div class="abs center" id="proofs">5 customers, 5 charges, no double charge after the crash.</div>
+    <div class="abs center" id="proofd"><span class="red">✗</span> Diverge from the journal → fails loudly.</div>
+  </div>
+
+
+  <!-- Scene 6b: robustness -->
+  <div class="scene" id="rb">
+    <div class="abs" id="rbt">Bad code stays in the box.</div>
+    <div class="abs" id="rbs">Segfault, out of memory or a non-zero exit: the agent gets the exit code and stderr.</div>
+    <div class="abs" id="rvm">
+      <div class="abs" id="rvmh">unkernel guest</div>
+      <div class="abs" id="rvms">Alpine aarch64 · in wasm</div>
+      <div class="abs" id="rcmd"></div>
+      <div class="abs" id="rseg">Segmentation fault</div>
+      <div class="abs" id="rboom">next call boots a clean VM from the same image</div>
+    </div>
+    <div class="abs" id="rarrow"></div>
+    <div class="abs rcard" id="rc0" style="top:270px;border-color:rgba(250,204,21,0.6)"><div class="a">agent gets back</div><div class="b yellow">exit 139 + stderr</div></div>
+    <div class="abs rcard" id="rc1" style="top:442px;border-color:rgba(52,211,153,0.6)"><div class="a">node process</div><div class="b green">✓ still running</div></div>
+    <div class="abs rcard" id="rc2" style="top:614px;border-color:rgba(52,211,153,0.6)"><div class="a">session.sqlite</div><div class="b green">✓ journal intact</div></div>
+    <div class="abs center" id="rchips">
+      <span class="chip">own kernel</span><span class="chip">no network</span><span class="chip">1 GiB memory cap</span><span class="chip">clean VM per call</span>
+    </div>
+  </div>
+
+  <!-- Scene 7: end card -->
+  <div class="scene" id="s7">
+    <div class="abs center" id="endt">Durable Linux code mode</div>
+    <div class="abs center" id="ends2">Same durability. <span class="cyan">Whole Unix toolbox.</span></div>
+    <div class="abs center" id="chips">
+      <span class="chip"><span class="cyan">boot</span> ~1 s</span>
+      <span class="chip"><span class="green">20/20</span> kill tests</span>
+      <span class="chip"><span class="yellow">~250 MiB</span> peak RSS</span>
+    </div>
+    <div class="abs center" id="stress" style="top:660px;font-size:32px;color:var(--muted)">20 random kill-and-resume runs. Zero double charges.</div>
+    <div class="abs center" id="credit">Built on <span>Pi Durable</span> + <span>unkernel</span> (@_pi0_), inspired by <span>computerplease.dev</span>.</div>
+  </div>
+
+  <div class="abs" id="flash"></div>
+</div>
+
+<script>
+const DURATION = 49.5;
+const STAGE_D = 5.9;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const outBack = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// Eased 0..1 progress of t through [a, b].
+const p = (t, a, b, ease = outCubic) => ease(clamp((t - a) / (b - a)));
+// Fade in over [a, a+d], out over [b-d, b].
+const win = (t, a, b, d = 0.4) => Math.min(p(t, a, a + d), 1 - p(t, b - d, b, (x) => x));
+const lerp = (a, b, x) => a + (b - a) * x;
+
+function set(el, { o, x = 0, y = 0, s = 1, r = 0 } = {}) {
+  if (typeof el === "string") el = $(el);
+  if (o !== undefined) el.style.opacity = o;
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+}
+// Rise-and-fade entrance.
+function rise(el, t, a, d = 0.5, dist = 30) {
+  const k = p(t, a, a + d);
+  set(el, { o: k, y: (1 - k) * dist });
+  return k;
+}
+
+const CHARGES = [
+  ["C007", "$142.50", "142.50"],
+  ["C019", "$310.20", "310.20"],
+  ["C033", "$100.50", "100.50"],
+  ["C041", "$160.00", "160.00"],
+  ["C052", "$489.90", "489.90"],
+];
+
+// Host calls on the stage: when the guest line types, when the packet flies, and how it lands.
+// Run 1 (live) does h1, h2. Run 2 replays h1, h2 from the journal, then h3 to h5 run live.
+const RUN1 = [
+  { i: 0, line: 13.3, fly: 13.9, land: 14.45 },
+  { i: 1, line: 16.7, fly: 17.2, land: 17.75 },
+];
+const RUN2 = [
+  { i: 0, line: 23.3, fly: 23.5, land: 23.8, replay: true },
+  { i: 1, line: 23.95, fly: 24.15, land: 24.45, replay: true },
+  { i: 2, line: 25.0, fly: 25.45, land: 25.95 },
+  { i: 3, line: 26.3, fly: 26.75, land: 27.25 },
+  { i: 4, line: 27.6, fly: 28.05, land: 28.55 },
+];
+const KILL = 18.5;
+const RESTART = 21.8;
+
+const hostText = (i) => `host charge_card {"customer":"${CHARGES[i][0]}","amount":${CHARGES[i][2]}}`;
+
+function render(t) {
+  // ---------- Scene 1 ----------
+  const s1 = 1 - p(t, 3.2, 3.6, (x) => x);
+  $("s1").style.opacity = s1;
+  $("s1").style.display = s1 > 0 ? "" : "none";
+  if (s1 > 0) {
+    rise("s1k", t, 0.15, 0.5, 20);
+    rise("s1a", t, 0.35, 0.6);
+    rise("s1b", t, 0.85, 0.6);
+    rise("s1c", t, 1.7, 0.6, 20);
+  }
+
+  // ---------- Scene 2 ----------
+  renderCompare(t);
+
+  const s2 = win(t, 10.2, 16.1, 0.4);
+  $("s2").style.opacity = s2;
+  $("s2").style.display = s2 > 0 ? "" : "none";
+  if (s2 > 0) {
+    const T = t - 10.2;
+    rise("s2p", T, 0.1, 0.6);
+    rise("s2c", T, 0.8, 0.5);
+    const nodeAt = [1.1, 1.6, 2.1, 2.6];
+    nodeAt.forEach((a, i) => {
+      const k = p(T, a, a + 0.5, outBack);
+      set(`n${i}`, { o: clamp(k * 1.5), s: lerp(0.85, 1, k), y: (1 - k) * 20 });
+    });
+    for (let i = 0; i < 3; i++) {
+      const k = p(T, nodeAt[i] + 0.35, nodeAt[i] + 0.65);
+      $(`a${i}`).style.opacity = k > 0 ? 1 : 0;
+      $(`a${i}`).style.transform = `scaleX(${k})`;
+      set(`l${i}`, { o: p(T, nodeAt[i] + 0.5, nodeAt[i] + 0.9) });
+    }
+    // A data pulse that runs through the pipe once it is built.
+    const dk = clamp((T - 2.9) / 1.4);
+    const dot = $("s2dot");
+    dot.style.opacity = dk > 0 && dk < 1 ? 1 : 0;
+    const dx = lerp(320, 1640, inOutCubic(dk));
+    dot.style.left = `${dx}px`;
+    dot.style.top = `${595 + Math.sin(dk * Math.PI * 4) * 0}px`;
+    const glowNode = Math.floor(clamp((dx - 150) / 440, 0, 3.99));
+    for (let i = 0; i < 4; i++) {
+      const on = dk > 0 && dk < 1 && i === glowNode;
+      $(`n${i}`).style.boxShadow = on ? `0 0 46px ${i === 2 ? "rgba(250,204,21,0.45)" : "rgba(34,211,238,0.45)"}` : "none";
+    }
+    const cust = $("s2cust").children;
+    for (let i = 0; i < cust.length; i++) {
+      const k = p(T, 3.7 + i * 0.1, 4.1 + i * 0.1, outBack);
+      set(cust[i], { o: clamp(k), s: lerp(0.7, 1, k) });
+    }
+    rise("s2cap", T, 4.3, 0.5, 20);
+  }
+
+  // ---------- Stage: scenes 3 to 5 ----------
+  const st = win(t, 10.0 + STAGE_D, 29.9 + STAGE_D, 0.45);
+  $("stage").style.opacity = st;
+  $("stage").style.display = st > 0 ? "" : "none";
+  if (st > 0) renderStage(t - STAGE_D);
+
+  // ---------- Scene 6 ----------
+  const s6 = win(t, 35.6, 39.9, 0.4);
+  $("s6").style.opacity = s6;
+  $("s6").style.display = s6 > 0 ? "" : "none";
+  if (s6 > 0) {
+    const T = t - 35.6;
+    rise("term", T, 0.1, 0.5);
+    const cmd = "$ wc -l charges.log";
+    const n = Math.round(clamp((T - 0.5) / 0.7) * cmd.length);
+    const caret = T > 0.4 && T < 1.5 && Math.floor(T * 4) % 2 === 0 ? "▌" : "";
+    $("cmd").innerHTML = `<span class="green">$</span>${cmd.slice(1, Math.max(1, n))}${caret}`;
+    const k5 = p(T, 1.4, 1.8, outBack);
+    set("five", { o: clamp(k5 * 2), s: lerp(0.4, 1, k5) });
+    set("fivelabel", { o: p(T, 1.5, 1.9) });
+    rise("proofh", T, 2.0, 0.6);
+    rise("proofs", T, 2.5, 0.5, 20);
+    rise("proofd", T, 3.0, 0.5, 20);
+  }
+
+  // ---------- Scene 7 ----------
+  renderRobust(t);
+
+  const s7 = p(t, 44.8, 45.2, (x) => x);
+  $("s7").style.opacity = s7;
+  $("s7").style.display = s7 > 0 ? "" : "none";
+  if (s7 > 0) {
+    const T = t - 44.8;
+    rise("endt", T, 0.1, 0.6);
+    rise("ends2", T, 0.5, 0.5, 20);
+    const chips = $("chips").children;
+    for (let i = 0; i < chips.length; i++) {
+      const k = p(T, 0.9 + i * 0.15, 1.35 + i * 0.15, outBack);
+      set(chips[i], { o: clamp(k), s: lerp(0.8, 1, k) });
+    }
+    rise("stress", T, 1.5, 0.5, 20);
+    rise("credit", T, 1.9, 0.6, 20);
+  }
+
+  // Kill flash on top of everything.
+  const ts = t - STAGE_D;
+  const fl = ts >= KILL ? Math.max(0, 0.55 * (1 - (ts - KILL) / 0.45)) : 0;
+  $("flash").style.opacity = fl;
+}
+
+function renderStage(t) {
+  // Titles.
+  const titles = [["tA", "uA", 10.1, 12.7], ["tB", "uB", 12.6, 16.6], ["tC", "uC", 16.5, 21.9], ["tD", "uD", 21.8, 30.6]];
+  for (const [ti, ui, a, b] of titles) {
+    const k = win(t, a, b, 0.35);
+    set(ti, { o: k, y: (1 - p(t, a, a + 0.4)) * 16 });
+    set(ui, { o: win(t, a + 0.2, b, 0.35) });
+  }
+
+  const dead = t >= KILL && t < RESTART + 0.6;
+  const revive = p(t, RESTART, RESTART + 0.6);
+
+  // Node frame and VM entrance.
+  const kf = p(t, 10.1, 10.7);
+  const kv = p(t, 10.3, 10.9, outBack);
+  // Shake after the kill.
+  const sh = t >= KILL && t < KILL + 0.6 ? (1 - (t - KILL) / 0.6) : 0;
+  const shx = sh * 18 * Math.sin((t - KILL) * 90);
+  const shy = sh * 10 * Math.cos((t - KILL) * 70);
+  set("nodewrap", { x: shx, y: shy });
+  set("nodeframe", { o: kf });
+  set("nodelabel", { o: kf });
+  const killedK = t >= KILL ? (1 - revive) : 0;
+  $("nodeframe").style.borderColor = killedK > 0 ? `rgba(244,63,94,${0.35 + 0.65 * killedK})` : "#3a4a5e";
+  $("nodelabel").style.color = killedK > 0.5 ? "var(--red)" : "var(--muted)";
+
+  const vmFade = t >= KILL ? lerp(1, 0.1, p(t, KILL, KILL + 0.5)) : 1;
+  const vmBack = t >= RESTART ? p(t, RESTART, RESTART + 0.5) : 0;
+  const vmO = t >= RESTART ? lerp(0.1, 1, vmBack) : vmFade;
+  set("vm", { o: Math.min(clamp(kv * 1.4), vmO), s: lerp(0.94, 1, kv) });
+  $("vm").style.borderColor = t >= KILL && t < RESTART ? "#3a4a5e" : "var(--cyan)";
+
+  rise("vmhead", t, 10.6, 0.4, 10);
+  rise("vmsub", t, 10.75, 0.4, 10);
+  const nn = p(t, 11.5, 11.9, outBack);
+  set("nonet", { o: clamp(nn), s: lerp(0.7, 1, nn) });
+  for (let i = 0; i < 3; i++) {
+    const a = 11.0 + i * 0.2;
+    // On restart the script lines reappear the same, to show "same script".
+    const k = t >= RESTART ? p(t, RESTART + 0.4 + i * 0.12, RESTART + 0.7 + i * 0.12) : p(t, a, a + 0.4);
+    set(`sl${i}`, { o: k, x: (1 - k) * -14 });
+  }
+  set("vmdiv", { o: p(t, 11.6, 12.0) });
+
+  // Boot bar on restart.
+  const boot = p(t, RESTART + 0.3, RESTART + 1.3, (x) => x);
+  const bootOn = t >= RESTART + 0.2 && t < RESTART + 1.9;
+  $("bootbar").style.width = `${bootOn ? boot * 100 : 0}%`;
+  set("bootlabel", { o: bootOn ? Math.min(p(t, RESTART + 0.2, RESTART + 0.4), 1 - p(t, RESTART + 1.5, RESTART + 1.9)) : 0 });
+  $("bootlabel").textContent = boot >= 1 ? "booted · ~1 s" : "booting…";
+
+  // Guest host lines.
+  const run2 = t >= RESTART;
+  const calls = run2 ? RUN2 : RUN1;
+  for (let i = 0; i < 5; i++) {
+    const el = $(`hl${i}`);
+    const c = calls.find((c) => c.i === i);
+    if (!c || t < c.line) { el.style.opacity = 0; continue; }
+    const full = hostText(i);
+    const typeDur = c.replay ? 0.15 : 0.45;
+    const n = Math.round(clamp((t - c.line) / typeDur) * full.length);
+    const color = c.replay ? "var(--dim)" : "var(--cyan)";
+    const kcol = c.replay ? "var(--dim)" : "var(--yellow)";
+    el.style.opacity = 1;
+    el.style.transform = "none";
+    el.innerHTML = `<span class="k" style="color:${kcol}">h${i + 1}</span><span style="color:${color}">${full.slice(0, n)}</span>`;
+  }
+
+  // Lane label and packets.
+  set("lane", { o: p(t, 12.7, 13.1) });
+  const pk = $("pk");
+  pk.style.opacity = 0;
+  for (const c of calls) {
+    if (t >= c.fly && t < c.land) {
+      const k = inOutCubic((t - c.fly) / (c.land - c.fly));
+      const x0 = 990, y0 = 320 + 300 + c.i * 56 + 16;
+      const x1 = 1222, y1 = 400 + c.i * 118 + 52;
+      pk.style.left = `${lerp(x0, x1, k)}px`;
+      pk.style.top = `${lerp(y0, y1, k) - Math.sin(k * Math.PI) * 40}px`;
+      const col = c.replay ? "#8d9aab" : "#facc15";
+      pk.style.background = col;
+      pk.style.boxShadow = `0 0 26px ${col}`;
+      pk.style.opacity = 1;
+    }
+  }
+
+  // Journal panel.
+  const kj = p(t, 12.3, 12.9);
+  set("journal", { o: kj, x: (1 - kj) * 40 });
+  set("cyl", { o: kj, x: (1 - kj) * 40 });
+  set("jtitle", { o: kj, x: (1 - kj) * 40 });
+  set("jsub", { o: kj, x: (1 - kj) * 40 });
+  const od = t >= KILL + 0.9 ? p(t, KILL + 0.9, KILL + 1.3, outBack) : 0;
+  set("ondisk", { o: clamp(od) * (1 - p(t, 29.0, 29.4)), s: lerp(0.7, 1, od) });
+
+  for (let i = 0; i < 5; i++) {
+    const row = $(`r${i}`);
+    const kr = p(t, 12.5 + i * 0.08, 12.9 + i * 0.08);
+    // Latest state of this row: from run 1, then overwritten by run 2.
+    let state = null, since = 0;
+    for (const c of RUN1) if (c.i === i && t >= c.land) { state = "live"; since = c.land; }
+    if (run2) for (const c of RUN2) if (c.i === i && t >= c.land) { state = c.replay ? "replay" : "live"; since = c.land; }
+    const pop = state ? 1 - p(t, since, since + 0.5) : 0;
+    set(row, { o: kr, x: (1 - kr) * 40, s: 1 + pop * 0.04 });
+    const k = row.querySelector(".k"), tool = row.querySelector(".tool"), what = row.querySelector(".what"), tag = row.querySelector(".tag");
+    if (!state) {
+      row.style.border = "2px dashed #2c3a4b";
+      row.style.background = "transparent";
+      row.style.boxShadow = "none";
+      k.style.color = "#3a4a5e";
+      tool.textContent = ""; what.textContent = ""; tag.textContent = "";
+      continue;
+    }
+    tool.textContent = "charge_card";
+    what.textContent = `${CHARGES[i][0]}  ${CHARGES[i][1]}`;
+    if (state === "live") {
+      row.style.border = "2px solid rgba(250,204,21,0.7)";
+      row.style.background = "rgba(250,204,21,0.08)";
+      row.style.boxShadow = pop > 0 ? `0 0 ${40 * pop}px rgba(250,204,21,${0.6 * pop})` : "none";
+      k.style.color = "var(--yellow)";
+      what.style.color = "var(--yellow)";
+      tool.style.color = "var(--muted)";
+      tag.innerHTML = "💳 CHARGED";
+      tag.style.color = "var(--yellow)";
+    } else {
+      row.style.border = "2px solid #34404f";
+      row.style.background = "rgba(141,154,171,0.06)";
+      row.style.boxShadow = pop > 0 ? `0 0 ${30 * pop}px rgba(141,154,171,${0.4 * pop})` : "none";
+      k.style.color = "var(--dim)";
+      what.style.color = "#7b8797";
+      tool.style.color = "var(--dim)";
+      tag.innerHTML = "↺ from journal";
+      tag.style.color = "#7b8797";
+    }
+  }
+
+  // Kill stamp.
+  const ks = t >= KILL ? p(t, KILL, KILL + 0.35, outBack) : 0;
+  const kOut = 1 - p(t, KILL + 1.5, KILL + 1.9);
+  set("killbox", { o: t >= KILL ? clamp(ks * 2) * kOut : 0, s: lerp(1.8, 1, ks), r: -6 });
+  $("killbox").style.transform = `translate(-50%, -50%) scale(${lerp(1.8, 1, ks)}) rotate(-6deg)`;
+  const dm = t >= KILL + 1.6 ? p(t, KILL + 1.6, KILL + 2.0) * (1 - p(t, RESTART, RESTART + 0.3)) : 0;
+  set("deadmsg", { o: dm, s: lerp(0.9, 1, dm) });
+}
+
+function renderCompare(t) {
+  const sc = win(t, 3.4, 10.4, 0.4);
+  $("cmp").style.opacity = sc;
+  $("cmp").style.display = sc > 0 ? "" : "none";
+  if (sc <= 0) return;
+  const T = t - 3.4;
+  rise("cmpt", T, 0.1, 0.5, 16);
+  const kl = p(T, 0.3, 0.8);
+  // Left pane dims once the upgrade lands.
+  const dimL = p(T, 2.9, 3.5);
+  set("paneL", { o: kl * lerp(1, 0.6, dimL), x: (1 - kl) * -40, s: lerp(1, 0.97, dimL) });
+  for (let i = 0; i < 5; i++) {
+    const k = p(T, 0.8 + i * 0.22, 1.2 + i * 0.22);
+    set(`m${i}`, { o: k, x: (1 - k) * -16 });
+  }
+  set("lfoot", { o: p(T, 2.0, 2.4) });
+  const ku = p(T, 2.6, 3.0, outBack);
+  $("upgc").style.opacity = clamp(ku * 1.5);
+  $("upgc").style.transform = `translate(-50%, -50%) scale(${lerp(0.3, 1, ku)})`;
+  const kr = p(T, 2.8, 3.4);
+  set("paneR", { o: kr, x: (1 - kr) * 60 });
+  const glow = 1 - p(T, 3.2, 4.4, (x) => x);
+  $("paneR").style.boxShadow = kr > 0 ? `0 0 ${70 * glow}px rgba(34,211,238,${0.4 * glow})` : "none";
+  const tools = $("tools").children;
+  for (let i = 0; i < tools.length; i++) {
+    const k = p(T, 3.3 + i * 0.16, 3.7 + i * 0.16, outBack);
+    set(tools[i], { o: clamp(k), s: lerp(0.6, 1, k) });
+  }
+  set("rfacts", { o: p(T, 4.2, 4.6) });
+  set("rfoot", { o: p(T, 4.5, 4.9) });
+  rise("cmpcap", T, 5.2, 0.5, 16);
+}
+
+function renderRobust(t) {
+  const sc = win(t, 39.7, 45.0, 0.4);
+  $("rb").style.opacity = sc;
+  $("rb").style.display = sc > 0 ? "" : "none";
+  if (sc <= 0) return;
+  const T = t - 39.7;
+  rise("rbt", T, 0.1, 0.5, 16);
+  set("rbs", { o: p(T, 0.3, 0.7) });
+  const kv = p(T, 0.3, 0.8);
+  // Shake and a red border when the program dies.
+  const hit = T >= 1.5 ? 1 - p(T, 1.5, 2.3, (x) => x) : 0;
+  const shx = hit * 14 * Math.sin((T - 1.5) * 80);
+  set("rvm", { o: kv, x: shx, y: (1 - kv) * 20 });
+  $("rvm").style.borderColor = hit > 0 ? `rgba(244,63,94,${0.4 + 0.6 * hit})` : "var(--cyan)";
+  $("rvm").style.boxShadow = hit > 0 ? `0 0 ${60 * hit}px rgba(244,63,94,${0.5 * hit})` : "none";
+  const cmd = "$ ./tool";
+  const n = Math.round(clamp((T - 0.8) / 0.4) * cmd.length);
+  $("rcmd").textContent = T > 0.8 ? cmd.slice(0, n) : "";
+  set("rseg", { o: T >= 1.5 ? 1 : 0 });
+  set("rboom", { o: p(T, 3.4, 3.8) });
+  const ka = p(T, 1.9, 2.3);
+  $("rarrow").style.opacity = ka > 0 ? 1 : 0;
+  $("rarrow").style.transform = `scaleX(${ka})`;
+  for (let i = 0; i < 3; i++) {
+    const k = p(T, 2.1 + i * 0.35, 2.5 + i * 0.35, outBack);
+    set(`rc${i}`, { o: clamp(k), x: (1 - k) * 30 });
+  }
+  const chips = $("rchips").children;
+  for (let i = 0; i < chips.length; i++) {
+    const k = p(T, 3.3 + i * 0.14, 3.7 + i * 0.14, outBack);
+    set(chips[i], { o: clamp(k), s: lerp(0.7, 1, k) });
+  }
+}
+
+window.DURATION = DURATION;
+window.render = render;
+render(Number(new URLSearchParams(location.search).get("t") ?? 0));
+</script>
+</body>
+</html>
