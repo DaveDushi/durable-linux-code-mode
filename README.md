@@ -16,6 +16,10 @@ With no API key set, the demo uses the ChatGPT login in pi's `~/.pi/agent/auth.j
 
 The first run builds `image/base.img` (Alpine plus python3, jq and DuckDB; needs network, about 2 minutes) and the Rust binary (needs the `aarch64-unknown-linux-musl` target: `rustup target add aarch64-unknown-linux-musl`). Later runs reuse both. Needs Node 24.
 
+## pi-linux: the same Linux machine for the pi CLI
+
+[`pi-linux/`](pi-linux/) is a separate extension for the `pi` coding agent. It runs pi's `bash` tool in this Linux machine, with your project shared at `/work`. On Windows that gives the agent real bash, `make`, Python, Node and git without WSL, Docker or PowerShell. It doesn't add the durability above, because the pi CLI doesn't journal tool calls. Videos: [a real run on Windows](video/pi-linux/pi-linux-demo-music.mp4) and [an explainer](video/pi-linux-explainer/pi-linux-explainer-music.mp4).
+
 ## How it works
 
 1. The model writes one shell script and calls `linux`, a pi-durable tool marked `replay: "safe"`.

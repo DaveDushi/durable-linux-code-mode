@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "scenes": {
+    "hook": 0,
+    "pain_scene": 3.2,
+    "fix": 8.6,
+    "loop": 16.8,
+    "inside": 24.4,
+    "safety": 29.6,
+    "end_card": 34.0
+  },
+  "hook": 0,
+  "pain": 4.6,
+  "fix_reveal": 9.8,
+  "test_fail": 17.4,
+  "test_pass": 22.0,
+  "end_card": 34.0,
+  "video_end": 38.5,
+  "notes": {
+    "pain": "red 'make is not recognized' error lands with a shake",
+    "fix_reveal": "Linux VM box pops in inside the pi process frame",
+    "test_fail": "FAIL tests/test_slug.py, VM glows red",
+    "test_pass": "2 passed, 0 failed, VM glows green",
+    "end_card": "pi-linux title card; hold to video_end"
+  }
+}

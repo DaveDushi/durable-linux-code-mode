@@ -1,0 +1,13 @@
+{
+  "start": 0,
+  "powershell_error": 1.98,
+  "pi_start": 7.23,
+  "prompt_submitted": 13.2,
+  "first_bash": 14.47,
+  "test_fail": 16.17,
+  "edit": 20.37,
+  "test_pass": 24.34,
+  "answer": 26.94,
+  "uname": 31.63,
+  "video_end": 35.13
+}

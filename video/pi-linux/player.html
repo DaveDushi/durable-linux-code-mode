@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>pi-linux · real bash on Windows</title>
+<link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 20% 10%, #1d2340 0%, transparent 60%),
+      radial-gradient(1000px 700px at 85% 90%, #2a1b3a 0%, transparent 60%),
+      linear-gradient(160deg, #0c0f1c 0%, #121527 55%, #0d0b18 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: -apple-system, "Segoe UI", sans-serif;
+  }
+  .window {
+    background: #0f1117; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .bar { height: 44px; position: relative; background: #1b1e27; border-bottom: 1px solid #262a35;
+         display: flex; align-items: center; }
+  .dots { display: flex; gap: 9px; padding-left: 18px; }
+  .dots span { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  .title { position: absolute; left: 0; right: 0; text-align: center; color: #9aa0ad; font-size: 17px; letter-spacing: .2px; }
+  #term { padding: 18px 22px 20px 22px; }
+  .xterm .xterm-viewport { overflow: hidden !important; background: #0f1117 !important; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="bar">
+    <div class="dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div>
+    <div class="title">pi-linux · real bash on Windows</div>
+  </div>
+  <div id="term"></div>
+</div>
+<script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="node_modules/@xterm/addon-unicode11/lib/addon-unicode11.js"></script>
+<script>
+  const term = new Terminal({
+    cols: 110, rows: 32, fontSize: 24, lineHeight: 1.1,
+    fontFamily: '"Cascadia Mono", Consolas, "Segoe UI Emoji", "Segoe UI Symbol", monospace',
+    allowProposedApi: true, cursorBlink: false, cursorStyle: "block", scrollback: 1000,
+    theme: {
+      background: "#0f1117", foreground: "#d7dae0", cursor: "#d7dae0",
+      black: "#1c1f26", red: "#ff6b6b", green: "#5fd38d", yellow: "#ffd166", blue: "#61afef",
+      magenta: "#c792ea", cyan: "#56d4e0", white: "#d7dae0",
+      brightBlack: "#5c6370", brightRed: "#ff8080", brightGreen: "#7ee2a8", brightYellow: "#ffe08a",
+      brightBlue: "#82c4ff", brightMagenta: "#dcb0ff", brightCyan: "#80e8f0", brightWhite: "#ffffff",
+    },
+  });
+  term.loadAddon(new Unicode11Addon.Unicode11Addon());
+  term.unicode.activeVersion = "11";
+  term.open(document.getElementById("term"));
+  const paint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  window.writeChunk = (d) => new Promise((r) => term.write(d, () => paint().then(r)));
+  window.ready = document.fonts.ready.then(paint);
+</script>
+</body>
+</html>

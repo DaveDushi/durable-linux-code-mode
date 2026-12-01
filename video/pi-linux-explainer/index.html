@@ -1,0 +1,494 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>pi-linux explainer</title>
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #0f151e;
+    --line: #223041;
+    --text: #e8eef5;
+    --muted: #8d9aab;
+    --dim: #5d6876;
+    --cyan: #22d3ee;
+    --yellow: #facc15;
+    --red: #f43f5e;
+    --green: #34d399;
+    --magenta: #c084fc;
+    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  #root { position: absolute; inset: 0; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 50% 40%, rgba(34, 211, 238, 0.05), transparent 70%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 60px 60px,
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0 / 60px 60px,
+      var(--bg);
+  }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; }
+  .mono { font-family: var(--mono); }
+  .center { left: 0; right: 0; text-align: center; }
+  .cyan { color: var(--cyan); }
+  .yellow { color: var(--yellow); }
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .magenta { color: var(--magenta); }
+  .chip { display: inline-flex; align-items: center; gap: 14px; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: 32px; white-space: nowrap; }
+
+  /* Hook */
+  .kicker { font-family: var(--mono); font-size: 30px; letter-spacing: 0.18em; color: var(--magenta); }
+  .hero { white-space: nowrap; font-size: 104px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; }
+  .sub { font-size: 40px; color: var(--muted); }
+
+  /* Pain */
+  #pt { top: 60px; font-size: 68px; font-weight: 700; letter-spacing: -0.01em; }
+  #ps { top: 158px; font-size: 36px; color: var(--muted); }
+  #psw { left: 230px; width: 1460px; top: 250px; height: 400px; border: 1px solid #1f3a5f; border-radius: 18px; background: #0b1a2e; overflow: hidden; }
+  #psbar { left: 0; right: 0; top: 0; height: 56px; background: #0f2440; border-bottom: 1px solid #1f3a5f; font-size: 24px; color: #9fb3cc; padding: 13px 26px; }
+  #pscmd { left: 40px; top: 96px; font-family: var(--mono); font-size: 40px; white-space: pre; color: #e8eef5; }
+  #pserr { left: 40px; right: 40px; top: 170px; font-family: var(--mono); font-size: 32px; line-height: 1.4; color: #ff6b81; }
+  #pserr2 { left: 40px; top: 310px; font-family: var(--mono); font-size: 26px; color: #a3485a; white-space: pre; }
+  #pchips { top: 720px; display: flex; justify-content: center; gap: 26px; }
+  #pchips .chip { font-size: 36px; padding: 16px 30px; border-color: rgba(244, 63, 94, 0.5); background: rgba(244, 63, 94, 0.07); }
+  #pchips .chip b { color: var(--red); }
+  #pcap { top: 870px; font-size: 52px; font-weight: 700; }
+
+  /* Stage */
+  .stitle { left: 80px; top: 50px; font-size: 62px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+  .ssub { left: 80px; top: 140px; font-size: 34px; color: var(--muted); white-space: nowrap; }
+  .stitle code, .ssub code { font-family: var(--mono); color: var(--cyan); font-size: 0.92em; }
+  #frame { left: 60px; top: 220px; width: 1800px; height: 810px; border: 2px dashed #3a4a5e; border-radius: 26px; }
+  #framelabel { left: 92px; top: 236px; font-family: var(--mono); font-size: 26px; color: var(--muted); }
+  #tools { left: 100px; top: 296px; display: flex; gap: 16px; }
+  .tool { font-family: var(--mono); font-size: 32px; font-weight: 700; padding: 10px 24px; border-radius: 14px; border: 2px solid rgba(250, 204, 21, 0.55); color: var(--yellow); background: rgba(250, 204, 21, 0.08); }
+  .tool.b { color: var(--cyan); border-color: rgba(34, 211, 238, 0.7); background: rgba(34, 211, 238, 0.1); }
+  #toolnote { left: 100px; top: 370px; font-family: var(--mono); font-size: 25px; color: var(--muted); }
+  #barrow { left: 690px; top: 324px; width: 200px; height: 4px; background: var(--cyan); transform-origin: 0 50%; border-radius: 2px; }
+  #barrow::after { content: ""; position: absolute; right: -4px; top: -9px; border-left: 16px solid var(--cyan); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  #barrowl { left: 680px; top: 276px; width: 220px; text-align: center; font-family: var(--mono); font-size: 24px; color: var(--cyan); }
+
+  .folder { border-radius: 18px; border: 2px solid rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.05); }
+  .folder .fh { position: absolute; left: 28px; top: 18px; font-family: var(--mono); font-size: 32px; font-weight: 700; }
+  .folder .fs { position: absolute; right: 24px; top: 24px; font-size: 25px; color: var(--muted); }
+  .file { position: absolute; left: 18px; right: 18px; height: 42px; border-radius: 10px; padding: 4px 14px; font-family: var(--mono); font-size: 28px; color: #c3ccd7; white-space: pre; }
+  #hfold { left: 100px; top: 430px; width: 640px; height: 250px; }
+  #hfold .fh { color: var(--yellow); }
+
+  #vm { left: 900px; top: 260px; width: 920px; height: 740px; border: 2px solid var(--cyan); border-radius: 22px; background: rgba(12, 22, 32, 0.95); }
+  #vmhead { left: 36px; top: 22px; font-size: 40px; font-weight: 700; }
+  #vmsub { left: 36px; top: 78px; font-family: var(--mono); font-size: 25px; color: var(--muted); }
+  #wfold { left: 36px; top: 140px; width: 848px; height: 230px; border-color: rgba(34, 211, 238, 0.5); background: rgba(34, 211, 238, 0.05); }
+  #wfold .fh { color: var(--cyan); }
+  #term { left: 36px; top: 394px; width: 848px; height: 318px; border-radius: 14px; background: #060a10; border: 1px solid var(--line); }
+  .tl { position: absolute; left: 26px; font-family: var(--mono); font-size: 29px; white-space: pre; }
+
+  #link { left: 740px; top: 470px; width: 232px; height: 0; border-top: 3px dashed var(--muted); transform-origin: 0 50%; }
+  #linkl { left: 742px; top: 482px; width: 158px; text-align: center; font-family: var(--mono); font-size: 24px; color: var(--muted); line-height: 1.25; }
+
+  #edit { left: 100px; top: 720px; width: 640px; height: 270px; border-radius: 18px; border: 2px solid rgba(250, 204, 21, 0.7); background: rgba(250, 204, 21, 0.06); }
+  #edith { left: 28px; top: 20px; font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--yellow); }
+  .dl { position: absolute; left: 28px; height: 30px; display: flex; align-items: center; gap: 16px; font-family: var(--mono); font-size: 26px; font-weight: 700; }
+  .dl i { display: block; height: 14px; border-radius: 7px; }
+  #editok { left: 28px; top: 214px; font-size: 26px; color: var(--muted); }
+  .packet { width: 26px; height: 26px; border-radius: 50%; margin: -13px 0 0 -13px; }
+
+  /* Inside */
+  #it { top: 80px; font-size: 68px; font-weight: 700; letter-spacing: -0.01em; }
+  #igrid { left: 210px; right: 210px; top: 240px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+  .tk { font-family: var(--mono); font-size: 44px; font-weight: 700; padding: 14px 30px; border-radius: 14px; border: 2px solid rgba(34, 211, 238, 0.55); color: var(--cyan); background: rgba(34, 211, 238, 0.08); }
+  .tk.y { color: var(--yellow); border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.08); }
+  .tk.g { color: var(--green); border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.08); }
+  #ino { top: 520px; display: flex; justify-content: center; gap: 24px; }
+  #ino .chip { font-size: 38px; padding: 16px 32px; }
+  #ino .chip { border-color: rgba(52, 211, 153, 0.5); }
+  #ino .chip b { color: var(--muted); font-weight: 400; }
+  #iboot { top: 700px; font-size: 38px; color: var(--muted); }
+  #iexec { top: 780px; font-size: 38px; color: var(--muted); }
+  #iexec code, #iboot code { font-family: var(--mono); color: var(--text); font-size: 0.92em; }
+
+  /* Safety */
+  #st { top: 80px; font-size: 68px; font-weight: 700; letter-spacing: -0.01em; }
+  .card { width: 780px; height: 220px; border-radius: 22px; padding: 34px 40px; border: 2px solid var(--line); background: var(--panel); }
+  .card .a { font-size: 50px; font-weight: 700; white-space: nowrap; }
+  .card .b { font-family: var(--mono); font-size: 31px; color: var(--muted); margin-top: 20px; white-space: nowrap; }
+  .card .b code { color: var(--text); }
+
+  /* End */
+  #endt { top: 230px; font-family: var(--mono); font-size: 140px; font-weight: 800; letter-spacing: -0.02em; color: var(--cyan); }
+  #ends { top: 420px; font-size: 48px; font-weight: 600; }
+  #endcmd { top: 520px; display: flex; justify-content: center; }
+  #endcmd .chip { font-size: 46px; padding: 20px 40px; border-color: rgba(34, 211, 238, 0.6); }
+  #endnote { top: 638px; font-size: 30px; color: var(--muted); }
+  #endurl { top: 716px; font-family: var(--mono); font-size: 40px; color: var(--text); }
+  #credit { top: 836px; font-size: 38px; color: var(--muted); }
+  #credit span { color: var(--text); }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- 1. Hook -->
+  <div class="scene" id="s1">
+    <div class="abs center kicker" id="s1k" style="top:250px">PI EXTENSION · PI-LINUX</div>
+    <div class="abs center hero" id="s1a" style="top:340px">Real Linux for pi.</div>
+    <div class="abs center hero" id="s1b" style="top:465px">On Windows. <span class="cyan">In-process.</span></div>
+    <div class="abs center sub" id="s1c" style="top:660px">No WSL. No Docker. No admin rights.</div>
+  </div>
+
+  <!-- 2. The pain -->
+  <div class="scene" id="s2">
+    <div class="abs center" id="pt">Agents trip over PowerShell.</div>
+    <div class="abs center" id="ps">On Windows, pi's shell is Git Bash or PowerShell.</div>
+    <div class="abs" id="psw">
+      <div class="abs" id="psbar">Windows PowerShell</div>
+      <div class="abs" id="pscmd"></div>
+      <div class="abs" id="pserr">make : The term 'make' is not recognized as the name of a cmdlet, function, script file, or operable program.</div>
+      <div class="abs" id="pserr2">    + FullyQualifiedErrorId : CommandNotFoundException</div>
+    </div>
+    <div class="abs center" id="pchips">
+      <span class="chip"><b>✗</b>"quoting" breaks</span>
+      <span class="chip"><b>✗</b>./build.sh won't run</span>
+      <span class="chip"><b>✗</b>sed -i, grep, rm -rf differ</span>
+    </div>
+    <div class="abs center" id="pcap">Linux commands. A Windows shell.</div>
+  </div>
+
+  <!-- 3 + 4. The fix and the loop -->
+  <div class="scene" id="stage">
+    <div class="abs stitle" id="tA">pi-linux: pi's <code>bash</code> tool runs in Linux.</div>
+    <div class="abs ssub" id="uA">Same tool, same UI, truncation and timeouts. The commands run in a VM inside pi.</div>
+    <div class="abs stitle" id="tB">"Run make test, fix whatever fails."</div>
+    <div class="abs ssub" id="uB">A real run: make in Linux, the fix with pi's edit tool on Windows.</div>
+
+    <div class="abs" id="frame"></div>
+    <div class="abs" id="framelabel">pi process · Windows</div>
+    <div class="abs" id="tools">
+      <span class="tool" id="tr">read</span><span class="tool" id="te">edit</span><span class="tool" id="tw">write</span><span class="tool b" id="tb">bash</span>
+    </div>
+    <div class="abs" id="toolnote">read / edit / write work on Windows</div>
+    <div class="abs" id="barrow"></div>
+    <div class="abs" id="barrowl">every command</div>
+
+    <div class="abs folder" id="hfold">
+      <div class="fh">C:\…\my-app</div>
+      <div class="fs">Windows</div>
+      <div class="file" id="hf0" style="top:78px">Makefile</div>
+      <div class="file" id="hf1" style="top:128px">src/slug.py</div>
+      <div class="file" id="hf2" style="top:178px">tests/test_slug.py</div>
+    </div>
+
+    <div class="abs" id="vm">
+      <div class="abs" id="vmhead">Linux VM</div>
+      <div class="abs" id="vmsub">Alpine aarch64 · WebAssembly · inside pi</div>
+      <div class="abs folder" id="wfold">
+        <div class="fh">/work</div>
+        <div class="fs">read-write</div>
+        <div class="file" id="wf0" style="top:74px">Makefile</div>
+        <div class="file" id="wf1" style="top:120px">src/slug.py</div>
+        <div class="file" id="wf2" style="top:166px">tests/test_slug.py</div>
+      </div>
+      <div class="abs" id="term">
+        <div class="tl" id="tl0" style="top:22px"></div>
+        <div class="tl" id="tl1" style="top:68px"></div>
+        <div class="tl" id="tl2" style="top:124px"></div>
+        <div class="tl" id="tl3" style="top:170px"></div>
+        <div class="tl" id="tl4" style="top:216px"></div>
+        <div class="tl" id="tl5" style="top:262px"></div>
+      </div>
+    </div>
+
+    <div class="abs" id="link"></div>
+    <div class="abs" id="linkl">same files</div>
+
+    <div class="abs" id="edit">
+      <div class="abs" id="edith">edit  src/slug.py</div>
+      <div class="dl" id="d0" style="top:84px"><span class="red">-</span><i style="width:300px;background:rgba(244,63,94,0.55)"></i></div>
+      <div class="dl" id="d1" style="top:128px"><span class="green">+</span><i style="width:470px;background:rgba(52,211,153,0.6)"></i></div>
+      <div class="dl" id="d2" style="top:172px"><span class="green">+</span><i style="width:360px;background:rgba(52,211,153,0.6)"></i></div>
+      <div class="abs" id="editok">✓ saved on Windows</div>
+    </div>
+    <div class="abs packet" id="pk"></div>
+  </div>
+
+  <!-- 5. What's inside -->
+  <div class="scene" id="s5">
+    <div class="abs center" id="it">A real Linux toolbox</div>
+    <div class="abs" id="igrid">
+      <span class="tk">bash</span><span class="tk">coreutils</span><span class="tk">grep</span><span class="tk">sed</span><span class="tk">gawk</span><span class="tk">make</span><span class="tk">git</span>
+      <span class="tk y">python3</span><span class="tk y">pip</span><span class="tk y">node</span><span class="tk y">npm</span><span class="tk g">jq</span><span class="tk g">sqlite</span><span class="tk g">duckdb</span>
+    </div>
+    <div class="abs center" id="ino">
+      <span class="chip"><b>no</b>WSL</span><span class="chip"><b>no</b>Docker</span><span class="chip"><b>no</b>Hyper-V</span><span class="chip"><b>no</b>admin rights</span>
+    </div>
+    <div class="abs center" id="iboot">First run builds the image once (~2.5 min). Then it boots in about a second.</div>
+    <div class="abs center" id="iexec">Files in /work run as executables, so <code>./tests/run.sh</code> just works.</div>
+  </div>
+
+  <!-- 6. Safe defaults -->
+  <div class="scene" id="s6">
+    <div class="abs center" id="st">Safe defaults</div>
+    <div class="abs card" id="c0" style="left:150px;top:260px;border-color:rgba(244,63,94,0.55)"><div class="a red">No network</div><div class="b"><code>--linux-net</code> turns it on</div></div>
+    <div class="abs card" id="c1" style="left:990px;top:260px;border-color:rgba(250,204,21,0.55)"><div class="a yellow">1 GiB memory</div><div class="b">cap by default · <code>--linux-mem</code></div></div>
+    <div class="abs card" id="c2" style="left:150px;top:530px;border-color:rgba(34,211,238,0.55)"><div class="a cyan">Windows env stays out</div><div class="b">your env vars don't go in</div></div>
+    <div class="abs card" id="c3" style="left:990px;top:530px;border-color:rgba(52,211,153,0.55)"><div class="a green">RAM overlay</div><div class="b">outside /work is gone on exit</div></div>
+    <div class="abs center" id="scap" style="top:840px;font-size:40px;color:var(--muted)">Only the folder pi starts in is shared.</div>
+  </div>
+
+  <!-- 7. End card -->
+  <div class="scene" id="s7">
+    <div class="abs center" id="endt">pi-linux</div>
+    <div class="abs center" id="ends">Real Linux for pi's bash tool on Windows.</div>
+    <div class="abs center" id="endcmd"><span class="chip"><span class="dim">$</span> pi install ./pi-linux</span></div>
+    <div class="abs center" id="endnote">from the cloned repo, after npm install</div>
+    <div class="abs center" id="endurl">github.com/DaveDushi/durable-linux-code-mode</div>
+    <div class="abs center" id="credit">Built on <span>pi</span> + <span>unkernel</span> (@_pi0_)</div>
+  </div>
+</div>
+
+<script>
+// Scene start times in seconds. cues.json mirrors these.
+const C = {
+  hook: 0,
+  pain_scene: 3.2,
+  pain: 4.6,
+  fix: 8.6,
+  fix_reveal: 9.8,
+  loop: 16.8,
+  test_fail: 17.4,
+  test_pass: 22.0,
+  inside: 24.4,
+  safety: 29.6,
+  end_card: 34.0,
+  video_end: 38.5,
+};
+const DURATION = C.video_end;
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const outBack = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lin = (x) => x;
+// Eased 0..1 progress of t through [a, b].
+const p = (t, a, b, ease = outCubic) => ease(clamp((t - a) / (b - a)));
+// Fade in over [a, a+d], out over [b-d, b].
+const win = (t, a, b, d = 0.4) => Math.min(p(t, a, a + d), 1 - p(t, b - d, b, lin));
+const lerp = (a, b, x) => a + (b - a) * x;
+
+function set(el, { o, x = 0, y = 0, s = 1, r = 0 } = {}) {
+  if (typeof el === "string") el = $(el);
+  if (o !== undefined) el.style.opacity = o;
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+}
+function rise(el, t, a, d = 0.5, dist = 30) {
+  const k = p(t, a, a + d);
+  set(el, { o: k, y: (1 - k) * dist });
+  return k;
+}
+function pop(el, t, a, d = 0.45, from = 0.7) {
+  const k = p(t, a, a + d, outBack);
+  set(el, { o: clamp(k * 1.5), s: lerp(from, 1, k) });
+  return k;
+}
+function scene(id, a, b, d = 0.4) {
+  const k = win(globalT, a, b, d);
+  $(id).style.opacity = k;
+  $(id).style.display = k > 0 ? "" : "none";
+  return k > 0;
+}
+// Typed text: shows a prefix of `s` growing over [a, a+d].
+const typed = (t, s, a, d) => s.slice(0, Math.round(clamp((t - a) / d) * s.length));
+const caret = (t, a, b) => (t > a && t < b && Math.floor(t * 4) % 2 === 0 ? "▌" : "");
+
+let globalT = 0;
+function render(t) {
+  globalT = t;
+
+  // ---------- 1. Hook ----------
+  if (scene("s1", -1, C.pain_scene + 0.2)) {
+    rise("s1k", t, 0.1, 0.5, 20);
+    rise("s1a", t, 0.3, 0.6);
+    rise("s1b", t, 0.8, 0.6);
+    rise("s1c", t, 1.5, 0.6, 20);
+  }
+
+  // ---------- 2. The pain ----------
+  if (scene("s2", C.pain_scene, C.fix + 0.2)) {
+    const T = t - C.pain_scene;
+    rise("pt", T, 0.1, 0.5, 16);
+    set("ps", { o: p(T, 0.35, 0.75) });
+    const kw = p(T, 0.3, 0.8);
+    set("psw", { o: kw, y: (1 - kw) * 30 });
+    const pe = C.pain - C.pain_scene;
+    const cmd = "make test";
+    $("pscmd").innerHTML = `<span style="color:#9fb3cc">PS C:\\my-app&gt;</span> ${typed(T, cmd, 0.75, 0.5)}${caret(T, 0.6, pe)}`;
+    // The error lands with a shake and a red glow.
+    set("pserr", { o: T >= pe ? 1 : 0 });
+    set("pserr2", { o: p(T, pe + 0.25, pe + 0.5) });
+    const hit = T >= pe ? 1 - p(T, pe, pe + 0.7, lin) : 0;
+    set("psw", { o: kw, x: hit * 12 * Math.sin((T - pe) * 80), y: (1 - kw) * 30 });
+    $("psw").style.boxShadow = hit > 0 ? `0 0 ${70 * hit}px rgba(244,63,94,${0.5 * hit})` : "none";
+    $("psw").style.borderColor = T >= pe ? `rgba(244,63,94,${0.35 + 0.5 * hit})` : "#1f3a5f";
+    const chips = $("pchips").children;
+    for (let i = 0; i < chips.length; i++) pop(chips[i], T, 2.0 + i * 0.3);
+    rise("pcap", T, 3.4, 0.5, 16);
+  }
+
+  // ---------- 3 + 4. Stage ----------
+  if (scene("stage", C.fix, C.inside + 0.2)) renderStage(t);
+
+  // ---------- 5. Inside ----------
+  if (scene("s5", C.inside, C.safety + 0.2)) {
+    const T = t - C.inside;
+    rise("it", T, 0.1, 0.5, 16);
+    const tk = $("igrid").children;
+    for (let i = 0; i < tk.length; i++) pop(tk[i], T, 0.4 + i * 0.07, 0.4, 0.6);
+    const no = $("ino").children;
+    for (let i = 0; i < no.length; i++) pop(no[i], T, 1.7 + i * 0.15);
+    rise("iboot", T, 2.6, 0.5, 16);
+    rise("iexec", T, 3.1, 0.5, 16);
+  }
+
+  // ---------- 6. Safety ----------
+  if (scene("s6", C.safety, C.end_card + 0.2)) {
+    const T = t - C.safety;
+    rise("st", T, 0.1, 0.5, 16);
+    for (let i = 0; i < 4; i++) {
+      const k = p(T, 0.4 + i * 0.3, 0.9 + i * 0.3, outBack);
+      set(`c${i}`, { o: clamp(k * 1.5), s: lerp(0.85, 1, k), y: (1 - k) * 20 });
+    }
+    rise("scap", T, 1.9, 0.5, 16);
+  }
+
+  // ---------- 7. End card ----------
+  if (scene("s7", C.end_card, C.video_end + 1)) {
+    const T = t - C.end_card;
+    rise("endt", T, 0.1, 0.6);
+    rise("ends", T, 0.5, 0.5, 20);
+    pop("endcmd", T, 0.9, 0.5, 0.8);
+    rise("endnote", T, 1.15, 0.5, 16);
+    rise("endurl", T, 1.3, 0.5, 20);
+    rise("credit", T, 1.7, 0.6, 20);
+  }
+}
+
+// Stage beats (absolute seconds).
+const UNAME = 12.4, MAKE1 = 14.8, EDIT = 18.3, SYNC = 19.8, MAKE2 = 20.9;
+
+function renderStage(t) {
+  // Titles.
+  for (const [ti, ui, a, b] of [["tA", "uA", C.fix, C.loop + 0.1], ["tB", "uB", C.loop, C.inside + 0.2]]) {
+    set(ti, { o: win(t, a, b, 0.35), y: (1 - p(t, a, a + 0.4)) * 16 });
+    set(ui, { o: win(t, a + 0.2, b, 0.35) });
+  }
+
+  // Frame, tools.
+  const kf = p(t, C.fix + 0.2, C.fix + 0.7);
+  set("frame", { o: kf });
+  set("framelabel", { o: kf });
+  ["tr", "te", "tw", "tb"].forEach((id, i) => pop(id, t, C.fix + 0.5 + i * 0.15));
+  set("toolnote", { o: p(t, C.fix + 1.3, C.fix + 1.7) });
+
+  // VM.
+  const kv = p(t, C.fix_reveal, C.fix_reveal + 0.55, outBack);
+  set("vm", { o: clamp(kv * 1.4), s: lerp(0.92, 1, kv) });
+  const glowIn = 1 - p(t, C.fix_reveal + 0.3, C.fix_reveal + 1.6, lin);
+  rise("vmhead", t, C.fix_reveal + 0.25, 0.4, 10);
+  rise("vmsub", t, C.fix_reveal + 0.4, 0.4, 10);
+
+  // bash arrow into the VM.
+  const ka = p(t, C.fix_reveal + 0.6, C.fix_reveal + 1.0);
+  $("barrow").style.opacity = ka > 0 ? 1 : 0;
+  $("barrow").style.transform = `scaleX(${ka})`;
+  set("barrowl", { o: p(t, C.fix_reveal + 0.9, C.fix_reveal + 1.2) });
+
+  // Folders and the shared link.
+  const hk = p(t, C.fix_reveal + 1.0, C.fix_reveal + 1.5);
+  set("hfold", { o: hk, x: (1 - hk) * -30 });
+  const wk = p(t, C.fix_reveal + 1.3, C.fix_reveal + 1.8);
+  set("wfold", { o: wk, x: (1 - wk) * 30 });
+  const kl = p(t, C.fix_reveal + 1.8, C.fix_reveal + 2.2);
+  $("link").style.opacity = kl > 0 ? 1 : 0;
+  $("link").style.transform = `scaleX(${kl})`;
+  set("linkl", { o: p(t, C.fix_reveal + 2.0, C.fix_reveal + 2.4) });
+
+  // Terminal lines.
+  const prompt = (s) => `<span class="green">$</span> <span style="color:var(--text)">${s}</span>`;
+  const L = [];
+  L[0] = t >= UNAME ? prompt(typed(t, "uname -a", UNAME, 0.4)) : "";
+  L[1] = t >= UNAME + 0.7 ? `<span class="muted">Linux unkernel 7.3.4+ … aarch64 GNU/Linux</span>` : "";
+  L[2] = t >= MAKE1 ? prompt(typed(t, "make test", MAKE1, 0.45)) : "";
+  if (t >= C.test_fail) L[3] = `<span class="red" style="font-weight:700">FAIL  tests/test_slug.py</span>`;
+  else if (t >= MAKE1 + 0.7) L[3] = `<span class="dim">running in Linux${".".repeat(1 + (Math.floor(t * 4) % 3))}</span>`;
+  else L[3] = "";
+  L[4] = t >= MAKE2 ? prompt(typed(t, "make test", MAKE2, 0.45)) : "";
+  L[5] = t >= C.test_pass ? `<span class="green" style="font-weight:700">2 passed, 0 failed</span>` : t >= MAKE2 + 0.6 ? `<span class="dim">running in Linux…</span>` : "";
+  for (let i = 0; i < 6; i++) $(`tl${i}`).innerHTML = L[i];
+  set("tl5", { s: t >= C.test_pass ? lerp(1.12, 1, p(t, C.test_pass, C.test_pass + 0.4)) : 1 });
+  $("tl5").style.transformOrigin = "0 50%";
+
+  // VM glow: cyan on reveal, red on fail, green on pass.
+  const fail = t >= C.test_fail ? 1 - p(t, C.test_fail, C.test_fail + 1.2, lin) : 0;
+  const pass = t >= C.test_pass ? lerp(1, 0.45, p(t, C.test_pass, C.test_pass + 1.5, lin)) : 0;
+  let glow = "none", border = "var(--cyan)";
+  if (pass > 0) { glow = `0 0 ${80 * pass}px rgba(52,211,153,${0.5 * pass})`; border = "var(--green)"; }
+  else if (fail > 0) { glow = `0 0 ${80 * fail}px rgba(244,63,94,${0.55 * fail})`; border = `rgba(244,63,94,${0.4 + 0.6 * fail})`; }
+  else if (kv > 0 && glowIn > 0) glow = `0 0 ${70 * glowIn}px rgba(34,211,238,${0.4 * glowIn})`;
+  $("vm").style.boxShadow = glow;
+  $("vm").style.borderColor = border;
+
+  // File highlights.
+  const hl = (id, col, k) => {
+    $(id).style.background = k > 0 ? `rgba(${col},${0.22 * k})` : "transparent";
+    $(id).style.color = k > 0.3 ? `rgb(${col})` : "#c3ccd7";
+  };
+  const RED = "244,63,94", YEL = "250,204,21", GRN = "52,211,153";
+  const failRow = t >= C.test_fail && t < C.test_pass ? 1 : 0;
+  hl("wf2", t >= C.test_pass ? GRN : RED, t >= C.test_pass ? 1 - p(t, C.test_pass + 1.0, C.test_pass + 1.6, lin) : failRow);
+  hl("hf1", YEL, t >= EDIT + 0.6 ? 1 - p(t, C.test_pass + 1.0, C.test_pass + 1.6, lin) : 0);
+  hl("wf1", YEL, t >= SYNC + 0.6 ? 1 - p(t, C.test_pass + 1.0, C.test_pass + 1.6, lin) : 0);
+  hl("hf0", YEL, 0); hl("hf2", YEL, 0); hl("wf0", YEL, 0);
+
+  // edit tool lights up, edit card shows a diff.
+  const ek = t >= EDIT ? 1 - p(t, SYNC + 0.6, SYNC + 1.4, lin) : 0;
+  $("te").style.boxShadow = ek > 0 ? `0 0 ${40 * ek}px rgba(250,204,21,${0.7 * ek})` : "none";
+  $("te").style.background = ek > 0 ? `rgba(250,204,21,${0.08 + 0.22 * ek})` : "rgba(250,204,21,0.08)";
+  const tb = t >= MAKE1 && t < MAKE1 + 1.0 || t >= MAKE2 && t < MAKE2 + 1.0;
+  $("tb").style.boxShadow = tb ? "0 0 36px rgba(34,211,238,0.7)" : "none";
+  const kc = p(t, EDIT, EDIT + 0.45);
+  set("edit", { o: kc, y: (1 - kc) * 24 });
+  for (let i = 0; i < 3; i++) {
+    const k = p(t, EDIT + 0.3 + i * 0.2, EDIT + 0.6 + i * 0.2);
+    $(`d${i}`).style.opacity = k;
+    $(`d${i}`).querySelector("i").style.transform = `scaleX(${k})`;
+    $(`d${i}`).querySelector("i").style.transformOrigin = "0 50%";
+  }
+  set("editok", { o: p(t, EDIT + 1.0, EDIT + 1.3) });
+
+  // Packet: src/slug.py on Windows to src/slug.py in /work.
+  const pk = $("pk");
+  pk.style.opacity = 0;
+  if (t >= SYNC && t < SYNC + 0.6) {
+    const k = inOutCubic((t - SYNC) / 0.6);
+    const x0 = 720, y0 = 430 + 128 + 21;
+    const x1 = 1000, y1 = 260 + 140 + 120 + 21;
+    pk.style.left = `${lerp(x0, x1, k)}px`;
+    pk.style.top = `${lerp(y0, y1, k) - Math.sin(k * Math.PI) * 110}px`;
+    pk.style.background = "#facc15";
+    pk.style.boxShadow = "0 0 26px #facc15";
+    pk.style.opacity = 1;
+  }
+}
+
+window.DURATION = DURATION;
+window.CUES = C;
+window.render = render;
+render(Number(new URLSearchParams(location.search).get("t") ?? 0));
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "pi-linux",
+  "version": "0.1.0",
+  "description": "pi's bash tool, backed by a small Linux VM (unkernel) that runs inside pi. Real bash on Windows.",
+  "type": "module",
+  "private": true,
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "dependencies": {
+    "unkernel": "0.3.0-261130-3ef745b"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}

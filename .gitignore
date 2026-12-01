@@ -9,3 +9,6 @@ video/**/stills/
 video/music/*.wav
 video/demo/durable-linux-demo.mp4
 video/explainer/durable-linux-explainer.mp4
+video/pi-linux/demo-project/
+video/pi-linux/pi-linux-demo.mp4
+video/pi-linux-explainer/pi-linux-explainer.mp4

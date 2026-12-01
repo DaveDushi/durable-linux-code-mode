@@ -1,0 +1,31 @@
+  5     s = re.sub(r"[^a-z0-9]+", "-", s)
+ -6     return s
+ +6     return s.strip("-")
+                                                                                                              
+
+                                                                                                              
+ $ make test (timeout 120s)
+                                                                                                              
+ PASS tests/test_basic.py
+ PASS tests/test_slug.py
+ 2 passed, 0 failed
+                                                                                                              
+ Took 1.3s
+                                                                                                              
+
+ Fixed src/slug.py to remove trailing separators. Ran make test again: 2 passed, 0 failed.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ $ uname -a
+
+ Linux unkernel 7.3.4+ #603f80190af8 Mon Nov 30 11:42:45 UTC 2026 aarch64 GNU/Linux
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ 
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+~\.t3\scratch\2026-11-30-build-durable-linux-code-mode-040b7a63\video\pi-linux\demo-project (main)
+↑4.4k ↓329 R6.9k CH90.8% $0.013 (sub) 0.8%/272k (auto)                         (openai-codex) gpt-6-sol • high
+To resume this session: pi --session 01a230d2-1de1-70cb-9f2c-a766ed717d04
+PS demo-project> exit
